@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Galeri Media - Gambar & Video</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body.dark .page-item.active .page-link {
+      background-color: #cc0000;
+      border-color: #cc0000;
+      color: #fff;
+    }
+
+    body.dark .page-link {
+      background-color: #2c2c2c;
+      color: #eaeaea;
+      border-color: #444;
+    }
+
+    body.dark .page-link:hover {
+      background-color: #444;
+      color: #fff;
+    }
+
+    :root {
+      --bg-color: #f9f9f9;
+      --text-color: #333;
+      --card-bg: #fff;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark {
+      --bg-color: #1e1e1e;
+      --text-color: #eaeaea;
+      --card-bg: #2c2c2c;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      padding-top: 108px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h1 {
+      text-align: center;
+      color: #cc0000;
+    }
+
+    /*#controls {
+      text-align: center;
+      margin-bottom: 10px;
+    }*/
+
+    #folderInput {
+      display: block;
+      margin: 10px auto;
+    }
+
+    #searchInput, #mediaFilter, #pageSizeSelect {
+      min-width: 220px;
+      font-size: 12px;
+    }
+
+    /*#toggleTheme {
+      cursor: pointer;
+      background: #cc0000;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+    }*/
+
+    #mediaList {
+      --grid-cols: 4;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+      gap: 20px;
+      padding: 20px;
+      padding-top: 70px;
+    }
+
+    .media-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 2px 6px var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+
+    .media-card:hover {
+      transform: scale(1.02);
+    }
+
+    .media-card video,
+    .media-card img,
+    .media-card iframe {
+      width: 100%;
+      height: 400px;
+      display: block;
+      background: #000;
+      cursor: pointer;
+      object-fit: cover;
+    }
+
+    .media-card iframe {
+      border: none;
+      background: #fff;
+      object-fit: initial;
+    }
+
+    .text-preview {
+      width: 100%;
+      height: 400px;
+      margin: 0;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow: auto;
+      white-space: pre-wrap;
+      background: #f7f9ff;
+      color: #374162;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    body.dark .text-preview {
+      background: #252f48;
+      color: #d9e2ff;
+      border-bottom: 1px solid rgba(200, 200, 200, 0.15);
+    }
+
+    .file-preview-placeholder {
+      width: 100%;
+      height: 400px;
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      background: linear-gradient(160deg, #f0f4ff, #e2e8ff);
+      color: #304696;
+      user-select: none;
+    }
+
+    body.dark .file-preview-placeholder {
+      background: linear-gradient(160deg, #2a324d, #24304f);
+      color: #d9e3ff;
+    }
+
+    .media-title {
+      padding: 10px;
+      font-size: 14px;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.dark .media-title {
+      color: #ddd;
+    }
+
+    .media-path-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px 10px 10px;
+      font-size: 12px;
+      color: gray;
+    }
+
+    .media-path-text {
+      flex: 1;
+      word-break: break-all;
+    }
+
+    .copy-path-btn {
+      border: 1px solid #d0d7e5;
+      background: #f4f7ff;
+      color: #2447b8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-path-btn:hover {
+      background: #e8efff;
+      border-color: #9fb3ea;
+    }
+
+    .copy-path-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-path-btn.copied {
+      background: #eaf8ee;
+      border-color: #7fc48f;
+      color: #1f7a36;
+    }
+
+    .copy-path-btn.failed {
+      background: #ffeef0;
+      border-color: #e38a97;
+      color: #b42337;
+    }
+
+    .open-folder-btn {
+      border: 1px solid #d8d8d8;
+      background: #f9fafc;
+      color: #555;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .open-folder-btn:hover {
+      background: #eef2fb;
+      color: #2c3f8f;
+      border-color: #bcc9ef;
+    }
+
+    body.dark .media-path-row {
+      color: #b7bccd;
+    }
+
+    body.dark .copy-path-btn {
+      background: #2b385f;
+      border-color: #4e629e;
+      color: #dbe5ff;
+    }
+
+    body.dark .copy-path-btn:hover {
+      background: #354574;
+      border-color: #6880c5;
+    }
+
+    body.dark .copy-path-btn.copied {
+      background: #1f4b31;
+      border-color: #398655;
+      color: #c8f2d3;
+    }
+
+    body.dark .copy-path-btn.failed {
+      background: #5e2331;
+      border-color: #9f4258;
+      color: #ffd6de;
+    }
+
+    body.dark .open-folder-btn {
+      background: #2f3446;
+      border-color: #51586f;
+      color: #d5dcf2;
+    }
+
+    body.dark .open-folder-btn:hover {
+      background: #39415a;
+      border-color: #6d7aa3;
+      color: #f0f4ff;
+    }
+
+    #mediaList.list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 20px;
+    }
+
+    #mediaList.list-view .media-card {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      align-items: stretch;
+    }
+
+    #mediaList.list-view .media-card:hover {
+      transform: none;
+      box-shadow: 0 4px 14px var(--shadow);
+    }
+
+    #mediaList.list-view .media-card img,
+    #mediaList.list-view .media-card video,
+    #mediaList.list-view .media-card iframe,
+    #mediaList.list-view .media-card .text-preview,
+    #mediaList.list-view .media-card .file-preview-placeholder {
+      height: 150px;
+      border-right: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    #mediaList.list-view .media-title {
+      padding: 12px 12px 4px 12px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-toggle .btn {
+      border: none;
+      border-radius: 0;
+      min-width: 64px;
+    }
+
+    .view-toggle .btn.active {
+      background-color: #ffffff;
+      color: #3b4fc7;
+      font-weight: 700;
+    }
+
+    .file-ext {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background-color: #cc0000;
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      font-weight: bold;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .no-media {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+      grid-column: 1 / -1;
+    }
+
+    body.dark .no-media,
+    body.dark #pageInfo,
+    body.dark #mediaSummary,
+    body.dark #persistentFolderStatus {
+      color: #bbb !important;
+    }
+
+    #scanProgressWrap {
+      max-width: 920px;
+      margin: 0 auto 12px auto;
+      display: none;
+    }
+
+    .scan-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #4f566b;
+    }
+
+    .scan-progress-head .btn {
+      padding: 2px 10px;
+      font-size: 11px;
+      line-height: 1.2;
+      border-radius: 999px;
+    }
+
+    .scan-progress-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    body.dark .scan-progress-head {
+      color: #b9bfd2;
+    }
+
+    #automationBar {
+      max-width: 920px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #slideshowSpeedSelect,
+    #watchIntervalSelect {
+      width: 90px;
+      min-width: 90px;
+      font-size: 12px;
+    }
+
+    .app-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .app-modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .app-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid #e9edf8;
+      font-weight: 700;
+      color: #334175;
+    }
+
+    .app-modal-body {
+      padding: 12px 14px 14px 14px;
+      display: grid;
+      gap: 12px;
+      font-size: 13px;
+      color: #4a5578;
+    }
+
+    .app-modal-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .app-modal-row label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .app-modal-check {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.dark .app-modal-card {
+      background: #2a3149;
+    }
+
+    body.dark .app-modal-header {
+      border-bottom-color: #404a6a;
+      color: #e0e6ff;
+    }
+
+    body.dark .app-modal-body {
+      color: #c2cae8;
+    }
+
+    .slider-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slider-modal img,
+    .slider-modal video,
+    .slider-modal iframe,
+    .slider-modal pre {
+      max-width: 90%;
+      max-height: 80%;
+      margin: 10px;
+    }
+
+    .slider-modal iframe {
+      width: 90%;
+      height: 82%;
+      border: none;
+      background: #fff;
+    }
+
+    .slider-modal pre {
+      width: 90%;
+      height: 82%;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f5f7ff;
+      color: #222;
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 30px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .prev,
+    .next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 40px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .prev {
+      left: 10px;
+    }
+
+    .next {
+      right: 10px;
+    }
+
+    .play-btn {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: #fff;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #backToTop {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #cc0000;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: none;
+      z-index: 1000;
+    }
+
+    #backToTop:hover {
+      background-color: #990000;
+    }
+    /*body.dark .navbar {
+      background-color: #222;
+    }*/
+/*NAVBAR*/
+/*i {
+  margin-right: 10px;
+}*/
+/*----------bootstrap-navbar-css------------*/
+/*.navbar-logo{
+  padding: 15px;
+  color: #fff;
+}*/
+.navbar-mainbg{
+  background: linear-gradient(135deg, #4053c8, #5568df);
+  padding: 10px 16px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 999;
+  box-shadow: 0 6px 20px rgba(28, 44, 122, 0.28);
+}
+#navbarSupportedContent{
+  overflow: visible;
+  position: relative;
+  width: 100%;
+}
+.navbar-mainbg .navbar-brand {
+  color: #ffffff !important;
+  margin-right: 18px;
+  font-size: 1.45rem;
+  letter-spacing: 0.4px;
+}
+
+.navbar-mainbg .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.navbar-mainbg .navbar-toggler-icon {
+  filter: invert(1) brightness(2);
+}
+
+.navbar-controls {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.control-group-left {
+  flex: 1 1 420px;
+}
+
+.control-group-right {
+  flex: 1 1 520px;
+  justify-content: flex-end;
+}
+
+#folderInput {
+  margin: 0;
+  max-width: 280px;
+  min-width: 220px;
+}
+
+.folder-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.folder-actions .btn {
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#searchInput {
+  min-width: 220px;
+  max-width: 360px;
+  flex: 1 1 260px;
+}
+
+#clearSearchBtn {
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#mediaFilter {
+  width: 170px;
+  min-width: 150px;
+}
+
+#pageSizeSelect {
+  width: 120px;
+  min-width: 110px;
+}
+
+#gridColsSelect {
+  width: 120px;
+  min-width: 110px;
+}
+
+.theme-wrap {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 6px;
+}
+
+
+@media(min-width: 992px){
+  /*.navbar-expand-custom {
+    -ms-flex-flow: row nowrap;
+    flex-flow: row nowrap;
+    -ms-flex-pack: start;
+    justify-content: flex-start;
+  }*/
+  .navbar-expand-custom .navbar-nav {
+    -ms-flex-direction: row;
+    flex-direction: row;
+  }
+  .navbar-expand-custom .navbar-toggler {
+    display: none;
+  }
+  .navbar-expand-custom .navbar-collapse {
+    display: -ms-flexbox!important;
+    display: flex!important;
+    -ms-flex-preferred-size: auto;
+    flex-basis: auto;
+  }
+}
+
+
+@media (max-width: 991px){
+  body {
+    padding-top: 132px;
+  }
+
+  .navbar-mainbg {
+    padding: 10px 12px;
+  }
+
+  .control-group-left,
+  .control-group-right {
+    flex: 1 1 100%;
+  }
+
+  .control-group-right {
+    justify-content: flex-start;
+  }
+
+  #folderInput,
+  #searchInput,
+  #clearSearchBtn,
+  #mediaFilter,
+  #pageSizeSelect,
+  #gridColsSelect {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .theme-wrap {
+    padding-left: 0;
+  }
+
+  #mediaList.list-view .media-card {
+    grid-template-columns: 1fr;
+  }
+
+  #mediaList.list-view .media-card img,
+  #mediaList.list-view .media-card video,
+  #mediaList.list-view .media-card iframe,
+  #mediaList.list-view .media-card .text-preview,
+  #mediaList.list-view .media-card .file-preview-placeholder {
+    height: 220px;
+    border-right: none;
+  }
+
+  #automationBar {
+    justify-content: stretch;
+  }
+
+  #automationBar .btn,
+  #automationBar select {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .app-modal-card {
+    max-width: 100%;
+  }
+}
+/*NAVBAR*/
+/*TOGGEL*/
+
+body:has(.light-dark:checked) {
+  background: #252e48;
+} 
+@property --light-dark-toggle-x {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: false;
+}
+
+.light-dark {
+
+  font-size: 1em;
+  appearance: none;
+  position: relative;
+  aspect-ratio: 2 / 1;
+  width: 4em;
+  background-image: linear-gradient(#0001, #0000, #0000, #0001);
+  background-color: #87b0ff;
+  border-radius: 100em;
+  transition: background-color 0.4s;
+
+  
+  &::before {
+    --light-dark-toggle-x: 0;
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 25%;
+    transform: translate(-50%, -50%);
+    height: 60%;
+    aspect-ratio: 1;
+    background: #ffc;
+    border-radius: 50%;
+    transition: all 0.5s, --light-dark-toggle-x 0.4s;
+    -webkit-mask: radial-gradient(circle at 20% var(--light-dark-toggle-x), #0000 var(--light-dark-toggle-x), #000 0);
+  }
+  
+  &::after {
+    content: "";
+    position: absolute;
+    width: 1em;
+    aspect-ratio: 1;
+    background: #fff;
+    border-radius: 50%;
+    left: 70%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    clip-path: polygon(-200% 0, 300% 0, 300% 80%, -200% 80%);
+    box-shadow: 
+    -0.5em 0.25em 0 -0.1em #fff,
+    0.5em 0.3em 0 -0.2em #fff,
+    0 0 0 0 #fff,
+    0 0 0 0 #fff,
+    0 0 0 0 #fff,
+    0 0 0 0 #fff,
+    0 0 0 0 #fff,
+    0 0 0 0 #fff;
+    transition: 
+    width 0.4s linear,
+    top 0.4s linear,
+    left 0.4s linear,
+    clip-path 0.2s linear,
+    box-shadow 0.3s cubic-bezier(.75,1.35,.75,.75)
+  }
+  
+  &:checked {
+    background-color: #131827;
+    
+    &::before {
+      left: 75%;
+      --light-dark-toggle-x: 35%;
+    }
+    
+    &::after {
+      width: 0.15em;
+      left: 33%;
+      top: 50%;
+      clip-path: polygon(-3000% -2000%, 2000% -2000%, 2000% 300%, -3000% 300%);
+      box-shadow: 
+      -0.5em 0.25em 0 -0.02em #fff,
+      0.5em 0.3em 0 -0.01em #fff,
+      0.7em -0.285em 0 -0.01em #fff,
+      0.74em -0.5em 0 -0.03em #fff,
+      -0.3em -0.35em 0 -0.02em #fff,
+
+      0 -0.06em 0 -0.04em #fff,
+      -0.04em 0.045em 0 -0.04em #fff,
+      0.05em 0.045em 0 -0.04em #fff;
+    }
+  }
+  
+  &[disabled] {
+    opacity: 0.25;
+  }
+}
+
+@media print {
+  .light-dark {
+    &, &::before, &::after {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      overflow: hidden;
+    }
+  }
+}
+
+@media (prefers-reduced-motion) {
+  .light-dark, .light-dark::before, .light-dark::after {
+    transition: none !important;
+    animation: none !important;
+    overflow: hidden;
+  }
+}
+/*TOGGEL*/
+</style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-custom navbar-mainbg" style="">
+    <a class="navbar-brand text-white fw-bold nav-link" href="#">Galeri Media</a>
+    <button class="navbar-toggler" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse flex-wrap" id="navbarSupportedContent">
+      <div class="navbar-controls">
+        <div class="control-group control-group-left">
+          <input type="file" id="folderInput" webkitdirectory multiple class="form-control form-control-sm" />
+          <div class="folder-actions">
+            <button id="rememberFolderBtn" type="button" class="btn btn-sm btn-outline-light">Simpan Folder</button>
+            <button id="loadSavedFolderBtn" type="button" class="btn btn-sm btn-outline-light">Buka Tersimpan</button>
+            <button id="forgetFolderBtn" type="button" class="btn btn-sm btn-outline-warning">Lupa Folder</button>
+          </div>
+        </div>
+        <div class="control-group control-group-right">
+          <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Cari nama file..." />
+          <button id="clearSearchBtn" type="button" class="btn btn-sm btn-outline-light">Clear</button>
+          <select id="mediaFilter" class="form-select form-select-sm">
+            <option value="all">Semua File</option>
+            <option value="image">Gambar</option>
+            <option value="video">Video</option>
+            <option value="audio">Audio</option>
+            <option value="pdf">PDF</option>
+            <option value="text">Text</option>
+            <option value="other">Lainnya</option>
+          </select>
+          <select id="pageSizeSelect" class="form-select form-select-sm" title="Jumlah media per halaman">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="all">All</option>
+          </select>
+          <select id="gridColsSelect" class="form-select form-select-sm" title="Jumlah data per baris (Grid)">
+            <option value="1">1 baris</option>
+            <option value="2">2 baris</option>
+            <option value="3">3 baris</option>
+            <option value="4" selected>4 baris</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Mode tampilan">
+            <button id="gridViewBtn" type="button" class="btn btn-sm btn-outline-light">Grid</button>
+            <button id="listViewBtn" type="button" class="btn btn-sm btn-outline-light">List</button>
+          </div>
+          <button id="slideshowSettingsBtn" type="button" class="btn btn-sm btn-outline-light">Slideshow Settings</button>
+          <div class="theme-wrap">
+            <input type="checkbox" role="switch" class="light-dark" id="toggleTheme" title="Aktifkan mode gelap" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- 
+  <h1>📁 Galeri Gambar & Video</h1>
+  <div id="controls">
+    <input type="file" id="folderInput" webkitdirectory multiple />
+    <input type="text" id="searchInput" placeholder="Cari nama file..." />
+    <select id="mediaFilter">
+      <option value="all">Semua</option>
+      <option value="image">Hanya Gambar</option>
+      <option value="video">Hanya Video</option>
+    </select>
+    <button id="toggleTheme">🌙 Mode Gelap</button>
+  </div> -->
+
+  <div id="mediaSummary" style="text-align: center; margin-bottom: 12px; font-size: 13px; color: gray;">Belum ada folder dipilih.</div>
+  <div id="persistentFolderStatus" style="text-align: center; margin-bottom: 10px; font-size: 12px; color: gray;">Mode simpan folder belum aktif.</div>
+  <div id="automationBar">
+    <button id="slideshowToggleBtn" type="button" class="btn btn-sm btn-outline-primary">Start Slideshow</button>
+    <button id="watchToggleBtn" type="button" class="btn btn-sm btn-outline-secondary" disabled>Auto Refresh: Off</button>
+    <select id="watchIntervalSelect" class="form-select form-select-sm" title="Interval watch folder" disabled>
+      <option value="15000">15s</option>
+      <option value="30000" selected>30s</option>
+      <option value="60000">60s</option>
+    </select>
+  </div>
+  <div id="slideshowSettingsModal" class="app-modal">
+    <div class="app-modal-card">
+      <div class="app-modal-header">
+        <span>Slideshow Settings</span>
+        <button id="closeSlideshowSettingsBtn" type="button" class="btn btn-sm btn-outline-secondary">Tutup</button>
+      </div>
+      <div class="app-modal-body">
+        <div class="app-modal-row">
+          <label for="slideshowSpeedSelect">Kecepatan slideshow</label>
+          <select id="slideshowSpeedSelect" class="form-select form-select-sm">
+            <option value="2000">2 detik</option>
+            <option value="4000" selected>4 detik</option>
+            <option value="7000">7 detik</option>
+          </select>
+        </div>
+        <label class="app-modal-check"><input id="prefAutoSlideshowChk" type="checkbox" /> Auto aktifkan slideshow saat ada media di halaman</label>
+        <label class="app-modal-check"><input id="prefAutoWatchChk" type="checkbox" /> Auto aktifkan watch saat folder tersimpan terbuka</label>
+      </div>
+    </div>
+  </div>
+  <div id="scanProgressWrap">
+    <div class="scan-progress-head">
+      <span id="scanProgressText">Memindai folder...</span>
+      <div class="scan-progress-actions">
+        <button id="pauseScanBtn" type="button" class="btn btn-sm btn-outline-secondary">Pause</button>
+        <button id="cancelScanBtn" type="button" class="btn btn-sm btn-outline-danger">Batal Scan</button>
+      </div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progres pemindaian">
+      <div id="scanProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%">0%</div>
+    </div>
+  </div>
+  <div id="mediaList"></div>
+  <div id="paginationControls" style="text-align: center; margin-bottom: 20px;"></div>
+  <div id="pageInfo" style="text-align: center; margin-bottom: 20px; font-size: 14px; color: gray;"></div>
+  <div id="sliderModal" class="slider-modal">
+    <span class="close-btn">&times;</span>
+    <video id="sliderVideo" controls style="display:none;"></video>
+    <img id="sliderImage" src="" alt="Slider Image" style="display:none;">
+    <iframe id="sliderPdf" title="PDF Preview" style="display:none;"></iframe>
+    <pre id="sliderText" style="display:none;"></pre>
+    <button id="playBtn" class="play-btn" style="display:none;">Play</button>
+    <span class="prev">&#10094;</span>
+    <span class="next">&#10095;</span>
+  </div>
+
+  <button id="backToTop">Kembali ke Atas</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/mux.js@6.3.0/dist/mux.min.js"></script>
+    <script>
+    let currentPage = 1;
+    let itemsPerPage = 25;
+    let filteredFiles = [];
+    let currentIndex = 0;
+    let images = [];
+    let videos = [];
+    let allMediaFiles = [];
+    let mediaStats = { images: 0, videos: 0, audios: 0, pdfs: 0, texts: 0, others: 0 };
+    let mediaLazyObserver = null;
+    let viewMode = 'grid';
+    let activeScanToken = null;
+    let currentDirectoryHandle = null;
+    let slideshowTimer = null;
+    let slideshowDelayMs = 4000;
+    let watchTimer = null;
+    let watchEnabled = false;
+    let watchIntervalMs = 30000;
+    let lastWatchSignature = '';
+    let watchIsChecking = false;
+    let gridColumns = 4;
+    const SETTINGS_KEY = 'gallery-automation-settings-v1';
+    const automationSettings = {
+      slideshowDelayMs: 4000,
+      watchIntervalMs: 30000,
+      autoWatchEnabled: false,
+      autoSlideshowEnabled: false
+    };
+
+    const fileUrlMap = new Map();
+    const transmuxedUrlMap = new Map();
+    const filePathMap = new Map();
+    const textContentCache = new Map();
+    const HANDLE_DB_NAME = 'gallery-handle-db';
+    const HANDLE_STORE_NAME = 'handles';
+    const HANDLE_KEY = 'directoryHandle';
+
+    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
+    const videoExtensions = [
+      '.ts', '.m2ts', '.mts',
+      '.mp4', '.m4v', '.mov', '.qt',
+      '.mkv', '.webm', '.ogv', '.ogg',
+      '.avi', '.wmv', '.asf',
+      '.flv', '.f4v',
+      '.mpg', '.mpeg', '.mpe',
+      '.3gp', '.3g2',
+      '.vob', '.mxf'
+    ];
+    const audioExtensions = ['.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg', '.oga', '.opus', '.wma', '.amr'];
+    const pdfExtensions = ['.pdf'];
+    const textExtensions = ['.txt', '.log', '.md', '.csv', '.json', '.xml', '.ini', '.conf', '.yaml', '.yml'];
+    const videoMimeByExtension = {
+      '.ts': 'video/mp2t',
+      '.m2ts': 'video/mp2t',
+      '.mts': 'video/mp2t',
+      '.mp4': 'video/mp4',
+      '.m4v': 'video/mp4',
+      '.mov': 'video/quicktime',
+      '.qt': 'video/quicktime',
+      '.mkv': 'video/x-matroska',
+      '.webm': 'video/webm',
+      '.ogv': 'video/ogg',
+      '.ogg': 'video/ogg',
+      '.avi': 'video/x-msvideo',
+      '.wmv': 'video/x-ms-wmv',
+      '.asf': 'video/x-ms-asf',
+      '.flv': 'video/x-flv',
+      '.f4v': 'video/mp4',
+      '.mpg': 'video/mpeg',
+      '.mpeg': 'video/mpeg',
+      '.mpe': 'video/mpeg',
+      '.3gp': 'video/3gpp',
+      '.3g2': 'video/3gpp2',
+      '.vob': 'video/mpeg',
+      '.mxf': 'application/mxf'
+    };
+    const imageExtensionSet = new Set(imageExtensions);
+    const videoExtensionSet = new Set(videoExtensions);
+    const audioExtensionSet = new Set(audioExtensions);
+    const pdfExtensionSet = new Set(pdfExtensions);
+    const textExtensionSet = new Set(textExtensions);
+
+    const dom = {
+      folderInput: document.getElementById('folderInput'),
+      rememberFolderBtn: document.getElementById('rememberFolderBtn'),
+      loadSavedFolderBtn: document.getElementById('loadSavedFolderBtn'),
+      forgetFolderBtn: document.getElementById('forgetFolderBtn'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      mediaFilter: document.getElementById('mediaFilter'),
+      pageSizeSelect: document.getElementById('pageSizeSelect'),
+      gridColsSelect: document.getElementById('gridColsSelect'),
+      slideshowSettingsBtn: document.getElementById('slideshowSettingsBtn'),
+      slideshowToggleBtn: document.getElementById('slideshowToggleBtn'),
+      slideshowSpeedSelect: document.getElementById('slideshowSpeedSelect'),
+      slideshowSettingsModal: document.getElementById('slideshowSettingsModal'),
+      closeSlideshowSettingsBtn: document.getElementById('closeSlideshowSettingsBtn'),
+      watchToggleBtn: document.getElementById('watchToggleBtn'),
+      watchIntervalSelect: document.getElementById('watchIntervalSelect'),
+      prefAutoWatchChk: document.getElementById('prefAutoWatchChk'),
+      prefAutoSlideshowChk: document.getElementById('prefAutoSlideshowChk'),
+      gridViewBtn: document.getElementById('gridViewBtn'),
+      listViewBtn: document.getElementById('listViewBtn'),
+      mediaList: document.getElementById('mediaList'),
+      mediaSummary: document.getElementById('mediaSummary'),
+      persistentFolderStatus: document.getElementById('persistentFolderStatus'),
+      scanProgressWrap: document.getElementById('scanProgressWrap'),
+      scanProgressText: document.getElementById('scanProgressText'),
+      scanProgressBar: document.getElementById('scanProgressBar'),
+      pauseScanBtn: document.getElementById('pauseScanBtn'),
+      cancelScanBtn: document.getElementById('cancelScanBtn'),
+      pagination: document.getElementById('paginationControls'),
+      pageInfo: document.getElementById('pageInfo'),
+      sliderModal: document.getElementById('sliderModal'),
+      sliderImage: document.getElementById('sliderImage'),
+      sliderVideo: document.getElementById('sliderVideo'),
+      sliderPdf: document.getElementById('sliderPdf'),
+      sliderText: document.getElementById('sliderText'),
+      playBtn: document.getElementById('playBtn'),
+      closeBtn: document.querySelector('.close-btn'),
+      prevBtn: document.querySelector('.prev'),
+      nextBtn: document.querySelector('.next'),
+      backToTop: document.getElementById('backToTop'),
+      toggleTheme: document.getElementById('toggleTheme'),
+      navbarToggler: document.querySelector('.navbar-toggler'),
+      navbarContent: document.getElementById('navbarSupportedContent')
+    };
+
+    function getFileExtension(name) {
+      const lastDotIndex = name.lastIndexOf('.');
+      if (lastDotIndex < 0) {
+        return '';
+      }
+      return name.slice(lastDotIndex).toLowerCase();
+    }
+
+    function getFileKind(file, nameHint = '') {
+      if (file && file.type) {
+        if (file.type.startsWith('image/')) {
+          return 'image';
+        }
+        if (file.type.startsWith('video/')) {
+          return 'video';
+        }
+        if (file.type.startsWith('audio/')) {
+          return 'audio';
+        }
+        if (file.type.startsWith('text/')) {
+          return 'text';
+        }
+        if (file.type === 'application/pdf') {
+          return 'pdf';
+        }
+      }
+
+      const ext = getFileExtension(nameHint || (file ? file.name : ''));
+      if (imageExtensionSet.has(ext)) {
+        return 'image';
+      }
+      if (videoExtensionSet.has(ext)) {
+        return 'video';
+      }
+      if (audioExtensionSet.has(ext)) {
+        return 'audio';
+      }
+      if (pdfExtensionSet.has(ext)) {
+        return 'pdf';
+      }
+      if (textExtensionSet.has(ext)) {
+        return 'text';
+      }
+      return 'other';
+    }
+
+    function isImage(file) {
+      return getFileKind(file) === 'image';
+    }
+
+    function isVideo(file) {
+      return getFileKind(file) === 'video';
+    }
+    function isAudio(file) {
+      return getFileKind(file) === 'audio';
+    }
+    function isPdf(file) {
+      return getFileKind(file) === 'pdf';
+    }
+    function isText(file) {
+      return getFileKind(file) === 'text';
+    }
+
+    function resetMediaStats() {
+      mediaStats = { images: 0, videos: 0, audios: 0, pdfs: 0, texts: 0, others: 0 };
+    }
+
+    function getFileUrl(file) {
+      if (!fileUrlMap.has(file)) {
+        const ext = getFileExtension(file.name);
+        const mappedMime = videoMimeByExtension[ext];
+        const needsTypedBlob = Boolean(mappedMime) && (!file.type || file.type === 'application/octet-stream');
+        const sourceBlob = needsTypedBlob ? file.slice(0, file.size, mappedMime) : file;
+        fileUrlMap.set(file, URL.createObjectURL(sourceBlob));
+      }
+      return fileUrlMap.get(file);
+    }
+
+    function clearFileUrls() {
+      fileUrlMap.forEach((url) => URL.revokeObjectURL(url));
+      fileUrlMap.clear();
+      transmuxedUrlMap.forEach((url) => URL.revokeObjectURL(url));
+      transmuxedUrlMap.clear();
+      textContentCache.clear();
+    }
+
+    function clearPathMap() {
+      filePathMap.clear();
+    }
+
+    function getRelativePath(file) {
+      return filePathMap.get(file) || file.webkitRelativePath || file.name;
+    }
+
+    function getFileDirectory(file) {
+      const relPath = getRelativePath(file);
+      const lastSlash = relPath.lastIndexOf('/');
+      if (lastSlash < 0) {
+        return '';
+      }
+      return relPath.slice(0, lastSlash + 1);
+    }
+
+    function supportsPersistentFolder() {
+      return typeof window.showDirectoryPicker === 'function' && typeof indexedDB !== 'undefined';
+    }
+
+    function setPersistentFolderStatus(text, isError = false) {
+      dom.persistentFolderStatus.textContent = text;
+      dom.persistentFolderStatus.style.color = isError ? '#cc0000' : 'gray';
+    }
+
+    function saveAutomationSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(automationSettings));
+      } catch (error) {
+        // Ignore storage write errors.
+      }
+    }
+
+    function applyAutomationSettingsToUi() {
+      dom.slideshowSpeedSelect.value = String(automationSettings.slideshowDelayMs);
+      dom.watchIntervalSelect.value = String(automationSettings.watchIntervalMs);
+      dom.prefAutoWatchChk.checked = Boolean(automationSettings.autoWatchEnabled);
+      dom.prefAutoSlideshowChk.checked = Boolean(automationSettings.autoSlideshowEnabled);
+      slideshowDelayMs = Number(automationSettings.slideshowDelayMs);
+      watchIntervalMs = Number(automationSettings.watchIntervalMs);
+    }
+
+    function loadAutomationSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) {
+          applyAutomationSettingsToUi();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if ([2000, 4000, 7000].includes(Number(parsed.slideshowDelayMs))) {
+            automationSettings.slideshowDelayMs = Number(parsed.slideshowDelayMs);
+          }
+          if ([15000, 30000, 60000].includes(Number(parsed.watchIntervalMs))) {
+            automationSettings.watchIntervalMs = Number(parsed.watchIntervalMs);
+          }
+          automationSettings.autoWatchEnabled = Boolean(parsed.autoWatchEnabled);
+          automationSettings.autoSlideshowEnabled = Boolean(parsed.autoSlideshowEnabled);
+        }
+      } catch (error) {
+        // Ignore storage parse errors.
+      }
+      applyAutomationSettingsToUi();
+    }
+
+    function stopSlideshow() {
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+      }
+      dom.slideshowToggleBtn.textContent = 'Start Slideshow';
+      dom.slideshowToggleBtn.classList.remove('btn-danger');
+      dom.slideshowToggleBtn.classList.add('btn-outline-primary');
+    }
+
+    function startSlideshow() {
+      stopSlideshow();
+      if (!images.length && !videos.length) {
+        setPersistentFolderStatus('Slideshow butuh file gambar/video di halaman ini.');
+        return;
+      }
+
+      if (dom.sliderModal.style.display !== 'flex') {
+        if (images.length) {
+          openSliderImage(0);
+        } else {
+          openSliderVideo(0);
+        }
+      }
+
+      slideshowTimer = setInterval(() => {
+        if (dom.sliderModal.style.display !== 'flex') {
+          stopSlideshow();
+          return;
+        }
+
+        const isMediaModal = dom.sliderImage.style.display === 'block' || dom.sliderVideo.style.display === 'block';
+        if (!isMediaModal) {
+          stopSlideshow();
+          return;
+        }
+
+        dom.nextBtn.click();
+      }, slideshowDelayMs);
+
+      dom.slideshowToggleBtn.textContent = 'Stop Slideshow';
+      dom.slideshowToggleBtn.classList.remove('btn-outline-primary');
+      dom.slideshowToggleBtn.classList.add('btn-danger');
+      setPersistentFolderStatus('Slideshow aktif.');
+    }
+
+    async function openPathInNative(pathText) {
+      try {
+        if (window.electronAPI && typeof window.electronAPI.openPath === 'function') {
+          await window.electronAPI.openPath(pathText);
+          return true;
+        }
+        if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_path === 'function') {
+          await window.pywebview.api.open_path(pathText);
+          return true;
+        }
+        if (window.nonfonBridge && typeof window.nonfonBridge.openPath === 'function') {
+          await window.nonfonBridge.openPath(pathText);
+          return true;
+        }
+      } catch (error) {
+        return false;
+      }
+      return false;
+    }
+
+    async function tryOpenNativeFolder(file) {
+      const fullPath = getRelativePath(file);
+      const ok = await openPathInNative(fullPath);
+      if (ok) {
+        setPersistentFolderStatus(`Membuka folder native untuk: ${fullPath}`);
+        return;
+      }
+
+      copyText(fullPath).catch(() => {});
+      setPersistentFolderStatus('Buka Explorer butuh app bridge (Electron/Tauri/PyWebView). Path sudah disalin.', true);
+    }
+
+    async function buildDirectorySignature(handle) {
+      const chunks = [];
+
+      async function walk(dirHandle, currentPath) {
+        for await (const [name, entry] of dirHandle.entries()) {
+          const rel = `${currentPath}${name}`;
+          if (entry.kind === 'directory') {
+            await walk(entry, `${rel}/`);
+          } else if (entry.kind === 'file') {
+            const file = await entry.getFile();
+            chunks.push(`${rel}|${file.size}|${file.lastModified}`);
+          }
+        }
+      }
+
+      await walk(handle, '');
+      chunks.sort();
+      return chunks.join('\n');
+    }
+
+    function stopFolderWatch() {
+      watchEnabled = false;
+      if (watchTimer) {
+        clearInterval(watchTimer);
+        watchTimer = null;
+      }
+      dom.watchToggleBtn.textContent = 'Auto Refresh: Off';
+      dom.watchToggleBtn.classList.remove('btn-success');
+      dom.watchToggleBtn.classList.add('btn-outline-secondary');
+    }
+
+    function updateWatchUiAvailability() {
+      const enabled = Boolean(currentDirectoryHandle);
+      dom.watchToggleBtn.disabled = !enabled;
+      dom.watchIntervalSelect.disabled = !enabled;
+      if (!enabled) {
+        stopFolderWatch();
+      }
+    }
+
+    async function checkWatchChanges() {
+      if (!watchEnabled || !currentDirectoryHandle || watchIsChecking || activeScanToken) {
+        return;
+      }
+      watchIsChecking = true;
+      try {
+        const signature = await buildDirectorySignature(currentDirectoryHandle);
+        if (!lastWatchSignature) {
+          lastWatchSignature = signature;
+        } else if (signature !== lastWatchSignature) {
+          lastWatchSignature = signature;
+          setPersistentFolderStatus('Perubahan folder terdeteksi, memuat ulang...');
+          await loadFromDirectoryHandle(currentDirectoryHandle, currentDirectoryHandle.name || 'folder');
+        }
+      } catch (error) {
+        setPersistentFolderStatus('Auto refresh gagal memantau folder.', true);
+        stopFolderWatch();
+      } finally {
+        watchIsChecking = false;
+      }
+    }
+
+    function startFolderWatch() {
+      if (!currentDirectoryHandle) {
+        setPersistentFolderStatus('Auto refresh hanya untuk folder tersimpan.');
+        return;
+      }
+      stopFolderWatch();
+      watchEnabled = true;
+      dom.watchToggleBtn.textContent = 'Auto Refresh: On';
+      dom.watchToggleBtn.classList.remove('btn-outline-secondary');
+      dom.watchToggleBtn.classList.add('btn-success');
+      watchTimer = setInterval(checkWatchChanges, watchIntervalMs);
+      checkWatchChanges();
+      setPersistentFolderStatus(`Auto refresh aktif (${Math.round(watchIntervalMs / 1000)} detik).`);
+    }
+
+    function applyAutoWatchIfNeeded() {
+      if (automationSettings.autoWatchEnabled && currentDirectoryHandle && !watchEnabled) {
+        startFolderWatch();
+      }
+    }
+
+    function openSlideshowSettingsModal() {
+      dom.slideshowSettingsModal.style.display = 'flex';
+    }
+
+    function closeSlideshowSettingsModal() {
+      dom.slideshowSettingsModal.style.display = 'none';
+    }
+
+    function increaseStatsByKind(kind) {
+      if (kind === 'image') {
+        mediaStats.images += 1;
+      } else if (kind === 'video') {
+        mediaStats.videos += 1;
+      } else if (kind === 'audio') {
+        mediaStats.audios += 1;
+      } else if (kind === 'pdf') {
+        mediaStats.pdfs += 1;
+      } else if (kind === 'text') {
+        mediaStats.texts += 1;
+      } else {
+        mediaStats.others += 1;
+      }
+    }
+
+    function getFileKindIcon(kind) {
+      if (kind === 'image') return '🖼️';
+      if (kind === 'video') return '🎬';
+      if (kind === 'audio') return '🎵';
+      if (kind === 'pdf') return '📕';
+      if (kind === 'text') return '📝';
+      return '📄';
+    }
+
+    function createScanToken(label, total = 0) {
+      if (activeScanToken) {
+        activeScanToken.cancelled = true;
+      }
+
+      const token = {
+        id: Date.now() + Math.random(),
+        label,
+        total,
+        processed: 0,
+        found: 0,
+        cancelled: false,
+        paused: false,
+        startedAt: Date.now()
+      };
+
+      activeScanToken = token;
+      dom.scanProgressWrap.style.display = 'block';
+      dom.pauseScanBtn.disabled = false;
+      dom.pauseScanBtn.textContent = 'Pause';
+      dom.cancelScanBtn.disabled = false;
+      updateScanProgress(token, { message: `${label}...`, processed: 0, total, found: 0 });
+      return token;
+    }
+
+    function isScanTokenActive(token) {
+      return activeScanToken && activeScanToken.id === token.id && !token.cancelled;
+    }
+
+    function updateScanProgress(token, { message = '', processed = 0, total = 0, found = 0 } = {}) {
+      if (!isScanTokenActive(token)) {
+        return;
+      }
+
+      token.processed = processed;
+      token.total = total;
+      token.found = found;
+
+      const elapsedMs = Math.max(0, Date.now() - token.startedAt);
+      const elapsedSec = elapsedMs / 1000;
+      let etaLabel = '';
+      if (total > 0 && processed > 0 && processed < total && elapsedSec > 0.5) {
+        const rate = processed / elapsedSec;
+        if (rate > 0) {
+          const etaSec = (total - processed) / rate;
+          etaLabel = ` | ETA ${formatDuration(etaSec)}`;
+        }
+      } else if (processed > 0 && total === 0) {
+        etaLabel = ` | ${formatDuration(elapsedSec)} berjalan`;
+      }
+
+      dom.scanProgressText.textContent = `${message || token.label}${etaLabel}`;
+
+      if (total > 0) {
+        const percent = Math.max(0, Math.min(100, Math.round((processed / total) * 100)));
+        dom.scanProgressBar.classList.add('progress-bar-striped', 'progress-bar-animated');
+        dom.scanProgressBar.style.width = `${percent}%`;
+        dom.scanProgressBar.textContent = `${percent}%`;
+      } else {
+        dom.scanProgressBar.classList.add('progress-bar-striped', 'progress-bar-animated');
+        dom.scanProgressBar.style.width = '100%';
+        dom.scanProgressBar.textContent = `${processed} file`;
+      }
+    }
+
+    function finishScan(token, cancelled = false) {
+      if (!activeScanToken || activeScanToken.id !== token.id) {
+        return;
+      }
+
+      dom.cancelScanBtn.disabled = true;
+      dom.pauseScanBtn.disabled = true;
+      dom.pauseScanBtn.textContent = 'Pause';
+      if (cancelled) {
+        dom.scanProgressBar.classList.remove('progress-bar-animated');
+        dom.scanProgressBar.style.width = '100%';
+        dom.scanProgressBar.textContent = 'Dibatalkan';
+      } else {
+        dom.scanProgressBar.classList.remove('progress-bar-animated');
+        dom.scanProgressBar.style.width = '100%';
+        dom.scanProgressBar.textContent = 'Selesai';
+      }
+
+      setTimeout(() => {
+        if (activeScanToken && activeScanToken.id === token.id) {
+          dom.scanProgressWrap.style.display = 'none';
+          activeScanToken = null;
+        }
+      }, cancelled ? 200 : 450);
+    }
+
+    function throwIfScanCancelled(token) {
+      if (!isScanTokenActive(token)) {
+        const err = new Error('SCAN_CANCELLED');
+        err.code = 'SCAN_CANCELLED';
+        throw err;
+      }
+    }
+
+    async function waitIfScanPaused(token) {
+      while (isScanTokenActive(token) && token.paused) {
+        await sleep(120);
+      }
+      throwIfScanCancelled(token);
+    }
+
+    function formatDuration(seconds) {
+      const safe = Math.max(0, Math.round(seconds));
+      const min = Math.floor(safe / 60);
+      const sec = safe % 60;
+      if (min === 0) {
+        return `${sec} dtk`;
+      }
+      return `${min}m ${sec} dtk`;
+    }
+
+    function openHandleDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(HANDLE_DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore(HANDLE_STORE_NAME);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveDirectoryHandle(handle) {
+      const db = await openHandleDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+        tx.objectStore(HANDLE_STORE_NAME).put(handle, HANDLE_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+
+    async function getStoredDirectoryHandle() {
+      const db = await openHandleDb();
+      const result = await new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLE_STORE_NAME, 'readonly');
+        const request = tx.objectStore(HANDLE_STORE_NAME).get(HANDLE_KEY);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return result;
+    }
+
+    async function removeStoredDirectoryHandle() {
+      const db = await openHandleDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+        tx.objectStore(HANDLE_STORE_NAME).delete(HANDLE_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+
+    async function ensureDirectoryPermission(handle, requestAccess) {
+      if (!handle || typeof handle.queryPermission !== 'function') {
+        return false;
+      }
+
+      let permission = await handle.queryPermission({ mode: 'read' });
+      if (permission === 'granted') {
+        return true;
+      }
+
+      if (!requestAccess || typeof handle.requestPermission !== 'function') {
+        return false;
+      }
+
+      permission = await handle.requestPermission({ mode: 'read' });
+      return permission === 'granted';
+    }
+
+    async function collectFilesFromDirectory(handle, currentPath, output, scanState, scanToken) {
+      for await (const [name, entry] of handle.entries()) {
+        throwIfScanCancelled(scanToken);
+        await waitIfScanPaused(scanToken);
+        if (entry.kind === 'directory') {
+          await collectFilesFromDirectory(entry, `${currentPath}${name}/`, output, scanState, scanToken);
+          continue;
+        }
+
+        if (entry.kind === 'file') {
+          scanState.scanned += 1;
+          const relativePath = `${currentPath}${name}`;
+
+          const file = await entry.getFile();
+          const kind = getFileKind(file, name);
+
+          filePathMap.set(file, relativePath);
+          output.push(file);
+          increaseStatsByKind(kind);
+
+          if (scanState.scanned % 250 === 0) {
+            updateScanProgress(scanToken, {
+              message: `Memindai folder... ${scanState.scanned} file dicek, ${output.length} file ditemukan.`,
+              processed: scanState.scanned,
+              total: 0,
+              found: output.length
+            });
+            await sleep(0);
+          }
+        }
+      }
+    }
+
+    async function loadFromDirectoryHandle(handle, sourceLabel) {
+      clearFileUrls();
+      clearPathMap();
+      resetMediaStats();
+      currentDirectoryHandle = handle || null;
+      updateWatchUiAvailability();
+      setPersistentFolderStatus(`Memuat folder tersimpan${sourceLabel ? `: ${sourceLabel}` : ''}...`);
+      const scanToken = createScanToken('Memindai folder tersimpan');
+
+      try {
+        const files = [];
+        const scanState = { scanned: 0 };
+        await collectFilesFromDirectory(handle, '', files, scanState, scanToken);
+        allMediaFiles = files;
+
+        if (!allMediaFiles.length) {
+          filteredFiles = [];
+          dom.mediaList.innerHTML = '<div class="no-media">Folder tidak berisi file yang valid.</div>';
+          dom.pagination.innerHTML = '';
+          dom.pageInfo.textContent = '';
+          updateSummary();
+          setPersistentFolderStatus('Folder tersimpan berhasil dibuka, tetapi tidak ada file yang cocok.');
+          finishScan(scanToken, false);
+          return;
+        }
+
+        filterAndRenderMedia();
+        setPersistentFolderStatus(`Folder tersimpan aktif. Total file: ${allMediaFiles.length}.`);
+        lastWatchSignature = '';
+        applyAutoWatchIfNeeded();
+        if (watchEnabled) {
+          checkWatchChanges();
+        }
+        finishScan(scanToken, false);
+      } catch (error) {
+        if (error && error.code === 'SCAN_CANCELLED') {
+          setPersistentFolderStatus('Pemindaian folder dibatalkan.');
+          finishScan(scanToken, true);
+          return;
+        }
+
+        setPersistentFolderStatus('Terjadi error saat memindai folder.', true);
+        finishScan(scanToken, true);
+        throw error;
+      }
+    }
+
+    async function pickAndRememberFolder() {
+      if (!supportsPersistentFolder()) {
+        setPersistentFolderStatus('Browser tidak mendukung simpan folder persisten.', true);
+        return;
+      }
+
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'read' });
+        await saveDirectoryHandle(handle);
+        await loadFromDirectoryHandle(handle, handle.name || 'folder');
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          setPersistentFolderStatus('Pemilihan folder dibatalkan.');
+          return;
+        }
+        setPersistentFolderStatus('Gagal menyimpan folder. Coba lagi.', true);
+      }
+    }
+
+    async function restoreSavedFolder(requestAccess) {
+      if (!supportsPersistentFolder()) {
+        return;
+      }
+
+      try {
+        const handle = await getStoredDirectoryHandle();
+        if (!handle) {
+          setPersistentFolderStatus('Belum ada folder tersimpan.');
+          return;
+        }
+
+        const granted = await ensureDirectoryPermission(handle, requestAccess);
+        if (!granted) {
+          setPersistentFolderStatus('Izin folder belum diberikan. Klik "Buka Tersimpan".');
+          return;
+        }
+
+        await loadFromDirectoryHandle(handle, handle.name || 'folder');
+      } catch (error) {
+        setPersistentFolderStatus('Folder tersimpan tidak bisa dipulihkan.', true);
+      }
+    }
+
+    function clearLazyObserver() {
+      if (mediaLazyObserver) {
+        mediaLazyObserver.disconnect();
+        mediaLazyObserver = null;
+      }
+    }
+
+    function lazyLoadMediaElement(el) {
+      const lazySrc = el.getAttribute('data-lazy-src');
+      if (!lazySrc) {
+        return;
+      }
+
+      el.src = lazySrc;
+      el.removeAttribute('data-lazy-src');
+
+      if (el.tagName === 'VIDEO') {
+        el.load();
+      }
+    }
+
+    function initLazyMedia() {
+      clearLazyObserver();
+
+      const lazyMedia = dom.mediaList.querySelectorAll('[data-lazy-src]');
+      if (!lazyMedia.length) {
+        return;
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        lazyMedia.forEach((el) => lazyLoadMediaElement(el));
+        return;
+      }
+
+      mediaLazyObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+
+            lazyLoadMediaElement(entry.target);
+            mediaLazyObserver.unobserve(entry.target);
+          });
+        },
+        {
+          root: null,
+          rootMargin: '300px 0px',
+          threshold: 0.01
+        }
+      );
+
+      lazyMedia.forEach((el) => mediaLazyObserver.observe(el));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+
+      return new Promise((resolve, reject) => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        try {
+          document.execCommand('copy');
+          resolve();
+        } catch (error) {
+          reject(error);
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      });
+    }
+
+    async function readTextContent(file, maxChars = 120000) {
+      const cacheKey = `${file.name}::${file.size}::${file.lastModified}::${maxChars}`;
+      if (textContentCache.has(cacheKey)) {
+        return textContentCache.get(cacheKey);
+      }
+
+      const text = await file.text();
+      const trimmed = text.length > maxChars ? `${text.slice(0, maxChars)}\n\n--- Konten dipotong (terlalu panjang) ---` : text;
+      textContentCache.set(cacheKey, trimmed);
+      return trimmed;
+    }
+
+    function sleep(ms = 0) {
+      return new Promise((resolve) => {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    function isTsLikeFile(file) {
+      const ext = getFileExtension(file.name || '');
+      return ext === '.ts' || ext === '.mts' || ext === '.m2ts';
+    }
+
+    function canUseTsTransmuxer() {
+      return Boolean(window.muxjs && window.muxjs.mp4 && window.muxjs.mp4.Transmuxer);
+    }
+
+    async function transmuxTsToMp4Url(file) {
+      if (!isTsLikeFile(file)) {
+        return null;
+      }
+
+      if (transmuxedUrlMap.has(file)) {
+        return transmuxedUrlMap.get(file);
+      }
+
+      if (!canUseTsTransmuxer()) {
+        return null;
+      }
+
+      const input = new Uint8Array(await file.arrayBuffer());
+      const mp4Blob = await new Promise((resolve, reject) => {
+        try {
+          const transmuxer = new window.muxjs.mp4.Transmuxer({ keepOriginalTimestamps: true });
+          const parts = [];
+
+          transmuxer.on('data', (segment) => {
+            if (segment.initSegment && segment.initSegment.byteLength) {
+              parts.push(segment.initSegment);
+            }
+            if (segment.data && segment.data.byteLength) {
+              parts.push(segment.data);
+            }
+          });
+
+          transmuxer.on('done', () => {
+            if (!parts.length) {
+              reject(new Error('TRANSMUX_EMPTY_OUTPUT'));
+              return;
+            }
+
+            resolve(new Blob(parts, { type: 'video/mp4' }));
+          });
+
+          transmuxer.push(input);
+          transmuxer.flush();
+        } catch (error) {
+          reject(error);
+        }
+      });
+
+      const url = URL.createObjectURL(mp4Blob);
+      transmuxedUrlMap.set(file, url);
+      return url;
+    }
+
+    async function attachTsFallback(videoElement, file) {
+      if (!file || !isTsLikeFile(file)) {
+        return false;
+      }
+
+      if (videoElement.dataset.tsFallbackApplied === '1') {
+        return false;
+      }
+
+      try {
+        const fallbackUrl = await transmuxTsToMp4Url(file);
+        if (!fallbackUrl) {
+          return false;
+        }
+
+        videoElement.dataset.tsFallbackApplied = '1';
+        videoElement.src = fallbackUrl;
+        videoElement.load();
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    async function processInputFilesInChunks(files, scanToken) {
+      clearPathMap();
+      resetMediaStats();
+
+      const selectedMedia = [];
+      const chunkSize = 2000;
+      const total = files.length;
+
+      for (let i = 0; i < total; i += 1) {
+        const file = files[i];
+        throwIfScanCancelled(scanToken);
+        await waitIfScanPaused(scanToken);
+        const kind = getFileKind(file);
+        selectedMedia.push(file);
+        if (file.webkitRelativePath) {
+          filePathMap.set(file, file.webkitRelativePath);
+        }
+        increaseStatsByKind(kind);
+
+        if ((i + 1) % chunkSize === 0) {
+          updateScanProgress(scanToken, {
+            message: `Memproses ${i + 1}/${total} file... ${selectedMedia.length} file ditemukan.`,
+            processed: i + 1,
+            total,
+            found: selectedMedia.length
+          });
+          await sleep(0);
+        }
+      }
+      updateScanProgress(scanToken, {
+        message: `Pemrosesan selesai. ${selectedMedia.length} file ditemukan.`,
+        processed: total,
+        total,
+        found: selectedMedia.length
+      });
+      return selectedMedia;
+    }
+
+    function updateSummary() {
+      if (allMediaFiles.length === 0) {
+        dom.mediaSummary.textContent = 'Belum ada folder dipilih.';
+        return;
+      }
+
+      dom.mediaSummary.textContent = `Total: ${allMediaFiles.length} file (${mediaStats.images} gambar, ${mediaStats.videos} video, ${mediaStats.audios} audio, ${mediaStats.pdfs} pdf, ${mediaStats.texts} text, ${mediaStats.others} lainnya). Hasil filter: ${filteredFiles.length}.`;
+    }
+
+    function closeSlider() {
+      stopSlideshow();
+      dom.sliderModal.style.display = 'none';
+      dom.sliderVideo.pause();
+      dom.sliderVideo.src = '';
+      dom.sliderVideo.dataset.videoIndex = '';
+      dom.sliderVideo.dataset.tsFallbackApplied = '0';
+      dom.sliderImage.src = '';
+      dom.sliderPdf.src = '';
+      dom.sliderText.textContent = '';
+      dom.sliderPdf.style.display = 'none';
+      dom.sliderText.style.display = 'none';
+      dom.prevBtn.style.display = 'block';
+      dom.nextBtn.style.display = 'block';
+      dom.playBtn.style.display = 'none';
+    }
+
+    function applyViewMode(mode, persist = true) {
+      viewMode = mode === 'list' ? 'list' : 'grid';
+      dom.mediaList.classList.toggle('list-view', viewMode === 'list');
+      dom.gridViewBtn.classList.toggle('active', viewMode === 'grid');
+      dom.listViewBtn.classList.toggle('active', viewMode === 'list');
+
+      if (persist) {
+        localStorage.setItem('gallery-view-mode', viewMode);
+      }
+    }
+
+    function initViewMode() {
+      const stored = localStorage.getItem('gallery-view-mode');
+      applyViewMode(stored === 'list' ? 'list' : 'grid', false);
+    }
+
+    function applyGridColumns(cols, persist = true) {
+      const parsed = Number(cols);
+      gridColumns = [1, 2, 3, 4].includes(parsed) ? parsed : 4;
+      dom.mediaList.style.setProperty('--grid-cols', String(gridColumns));
+      dom.gridColsSelect.value = String(gridColumns);
+      if (persist) {
+        localStorage.setItem('gallery-grid-cols', String(gridColumns));
+      }
+    }
+
+    function initGridColumns() {
+      const stored = Number(localStorage.getItem('gallery-grid-cols'));
+      applyGridColumns(stored, false);
+    }
+
+    function openSliderImage(index) {
+      if (!images.length) {
+        return;
+      }
+
+      currentIndex = index;
+      dom.sliderModal.style.display = 'flex';
+      dom.sliderImage.src = images[currentIndex];
+      dom.sliderImage.style.display = 'block';
+      dom.sliderVideo.style.display = 'none';
+      dom.sliderPdf.style.display = 'none';
+      dom.sliderText.style.display = 'none';
+      dom.prevBtn.style.display = 'block';
+      dom.nextBtn.style.display = 'block';
+      dom.playBtn.style.display = 'none';
+    }
+
+    function openSliderVideo(index) {
+      if (!videos.length) {
+        return;
+      }
+
+      currentIndex = index;
+      const activeVideo = videos[currentIndex];
+      dom.sliderModal.style.display = 'flex';
+      dom.sliderVideo.dataset.videoIndex = String(currentIndex);
+      dom.sliderVideo.dataset.tsFallbackApplied = '0';
+      dom.sliderVideo.src = activeVideo.url;
+      dom.sliderVideo.style.display = 'block';
+      dom.sliderImage.style.display = 'none';
+      dom.sliderPdf.style.display = 'none';
+      dom.sliderText.style.display = 'none';
+      dom.prevBtn.style.display = 'block';
+      dom.nextBtn.style.display = 'block';
+      dom.playBtn.style.display = 'block';
+    }
+
+    async function openPdfPreview(file) {
+      dom.sliderModal.style.display = 'flex';
+      dom.sliderPdf.src = getFileUrl(file);
+      dom.sliderPdf.style.display = 'block';
+      dom.sliderImage.style.display = 'none';
+      dom.sliderVideo.style.display = 'none';
+      dom.sliderText.style.display = 'none';
+      dom.prevBtn.style.display = 'none';
+      dom.nextBtn.style.display = 'none';
+      dom.playBtn.style.display = 'none';
+    }
+
+    async function openTextPreview(file) {
+      dom.sliderModal.style.display = 'flex';
+      dom.sliderText.textContent = 'Memuat konten...';
+      dom.sliderText.style.display = 'block';
+      dom.sliderImage.style.display = 'none';
+      dom.sliderVideo.style.display = 'none';
+      dom.sliderPdf.style.display = 'none';
+      dom.prevBtn.style.display = 'none';
+      dom.nextBtn.style.display = 'none';
+      dom.playBtn.style.display = 'none';
+      try {
+        dom.sliderText.textContent = await readTextContent(file, 250000);
+      } catch (error) {
+        dom.sliderText.textContent = 'Gagal membaca file text.';
+      }
+    }
+
+    function renderPage(page) {
+      currentPage = page;
+      dom.mediaList.innerHTML = '';
+      clearLazyObserver();
+      images = [];
+      videos = [];
+
+      if (filteredFiles.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'no-media';
+        empty.textContent = 'Tidak ditemukan file yang cocok.';
+        dom.mediaList.appendChild(empty);
+        dom.pageInfo.textContent = '';
+        return;
+      }
+
+      const start = itemsPerPage === -1 ? 0 : (page - 1) * itemsPerPage;
+      const end = itemsPerPage === -1 ? filteredFiles.length : start + itemsPerPage;
+      const pageItems = filteredFiles.slice(start, end);
+
+      pageItems.forEach((file) => {
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        const kind = getFileKind(file);
+
+        const ext = file.name.split('.').pop();
+        const badge = document.createElement('div');
+        badge.className = 'file-ext';
+        badge.textContent = (ext || 'file').toUpperCase();
+        card.appendChild(badge);
+
+        const mediaUrl = getFileUrl(file);
+
+        if (isImage(file)) {
+          const img = document.createElement('img');
+          img.setAttribute('data-lazy-src', mediaUrl);
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.alt = file.name;
+          images.push(mediaUrl);
+          img.addEventListener('click', () => openSliderImage(images.indexOf(mediaUrl)));
+          card.appendChild(img);
+        } else if (isVideo(file)) {
+          const vid = document.createElement('video');
+          vid.setAttribute('data-lazy-src', mediaUrl);
+          vid.preload = 'none';
+          vid.playsInline = true;
+          vid.muted = true;
+          const videoIndex = videos.push({ url: mediaUrl, file }) - 1;
+          vid.addEventListener('error', async () => {
+            const converted = await attachTsFallback(vid, file);
+            if (converted) {
+              videos[videoIndex].url = vid.src;
+            }
+          });
+          vid.addEventListener('click', () => openSliderVideo(videoIndex));
+          card.appendChild(vid);
+        } else if (isPdf(file)) {
+          const pdfFrame = document.createElement('iframe');
+          pdfFrame.setAttribute('data-lazy-src', mediaUrl);
+          pdfFrame.loading = 'lazy';
+          pdfFrame.title = file.name;
+          pdfFrame.addEventListener('click', () => openPdfPreview(file));
+          card.appendChild(pdfFrame);
+        } else if (isText(file)) {
+          const textPreview = document.createElement('pre');
+          textPreview.className = 'text-preview';
+          textPreview.textContent = 'Memuat preview text...';
+          textPreview.addEventListener('click', () => openTextPreview(file));
+          card.appendChild(textPreview);
+          readTextContent(file, 1200)
+            .then((content) => {
+              if (textPreview.isConnected) {
+                textPreview.textContent = content;
+              }
+            })
+            .catch(() => {
+              if (textPreview.isConnected) {
+                textPreview.textContent = 'Preview text tidak tersedia.';
+              }
+            });
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'file-preview-placeholder';
+          placeholder.textContent = getFileKindIcon(kind);
+          card.appendChild(placeholder);
+        }
+
+        const name = document.createElement('div');
+        name.className = 'media-title';
+        name.textContent = file.name;
+
+        const pathContainer = document.createElement('div');
+        pathContainer.className = 'media-path-row';
+
+        const pathText = document.createElement('span');
+        pathText.textContent = getRelativePath(file);
+        pathText.className = 'media-path-text';
+
+        const copyButton = document.createElement('button');
+        copyButton.type = 'button';
+        copyButton.className = 'copy-path-btn';
+        copyButton.textContent = 'Copy';
+        copyButton.title = 'Salin path';
+        let viewButton = null;
+        if (kind === 'pdf' || kind === 'text') {
+          viewButton = document.createElement('button');
+          viewButton.type = 'button';
+          viewButton.className = 'open-folder-btn';
+          viewButton.textContent = 'View';
+          viewButton.title = 'Lihat file';
+          viewButton.addEventListener('click', () => {
+            if (kind === 'pdf') {
+              openPdfPreview(file);
+            } else {
+              openTextPreview(file);
+            }
+          });
+        }
+
+        const openFolderButton = document.createElement('button');
+        openFolderButton.type = 'button';
+        openFolderButton.className = 'open-folder-btn';
+        openFolderButton.textContent = 'Folder';
+        openFolderButton.title = 'Buka folder file ini';
+        openFolderButton.addEventListener('click', () => {
+          const directory = getFileDirectory(file);
+          if (!directory) {
+            setPersistentFolderStatus('File ini berada di root folder.', false);
+            return;
+          }
+          dom.searchInput.value = directory;
+          filterAndRenderMedia();
+          setPersistentFolderStatus(`Menampilkan isi folder: ${directory}`);
+        });
+
+        const nativeFolderButton = document.createElement('button');
+        nativeFolderButton.type = 'button';
+        nativeFolderButton.className = 'open-folder-btn';
+        nativeFolderButton.textContent = 'Native';
+        nativeFolderButton.title = 'Buka di Explorer/Finder (via app bridge)';
+        nativeFolderButton.addEventListener('click', () => {
+          tryOpenNativeFolder(file);
+        });
+
+        copyButton.addEventListener('click', () => {
+          copyText(getRelativePath(file))
+            .then(() => {
+              copyButton.textContent = 'Copied';
+              copyButton.classList.remove('failed');
+              copyButton.classList.add('copied');
+              setTimeout(() => {
+                copyButton.textContent = 'Copy';
+                copyButton.classList.remove('copied');
+              }, 1200);
+            })
+            .catch(() => {
+              copyButton.textContent = 'Gagal';
+              copyButton.classList.remove('copied');
+              copyButton.classList.add('failed');
+              setTimeout(() => {
+                copyButton.textContent = 'Copy';
+                copyButton.classList.remove('failed');
+              }, 1200);
+            });
+        });
+
+        pathContainer.appendChild(pathText);
+        if (viewButton) {
+          pathContainer.appendChild(viewButton);
+        }
+        pathContainer.appendChild(openFolderButton);
+        pathContainer.appendChild(nativeFolderButton);
+        pathContainer.appendChild(copyButton);
+
+        card.appendChild(name);
+        card.appendChild(pathContainer);
+        dom.mediaList.appendChild(card);
+      });
+
+      initLazyMedia();
+      if (slideshowTimer && !images.length && !videos.length) {
+        stopSlideshow();
+      }
+      if (!slideshowTimer && automationSettings.autoSlideshowEnabled && (images.length || videos.length)) {
+        startSlideshow();
+      }
+    }
+
+    function renderPagination() {
+      dom.pagination.innerHTML = '';
+
+      const totalPages = itemsPerPage === -1 ? 1 : Math.ceil(filteredFiles.length / itemsPerPage);
+      if (filteredFiles.length === 0) {
+        dom.pageInfo.textContent = '';
+        return;
+      }
+
+      if (totalPages <= 1) {
+        dom.pageInfo.textContent = 'Halaman 1 dari 1';
+        return;
+      }
+
+      const nav = document.createElement('nav');
+      nav.setAttribute('aria-label', 'Navigasi halaman media');
+
+      const ul = document.createElement('ul');
+      ul.className = 'pagination justify-content-center flex-wrap';
+
+      const prevLi = document.createElement('li');
+      prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-link';
+      prevBtn.textContent = '<< Sebelumnya';
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          renderPage(currentPage - 1);
+          renderPagination();
+        }
+      });
+      prevLi.appendChild(prevBtn);
+      ul.appendChild(prevLi);
+
+      const maxButtons = 10;
+      let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+      let endPage = startPage + maxButtons - 1;
+
+      if (endPage > totalPages) {
+        endPage = totalPages;
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+
+      for (let i = startPage; i <= endPage; i += 1) {
+        const li = document.createElement('li');
+        li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+
+        const btn = document.createElement('button');
+        btn.className = 'page-link';
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          renderPage(i);
+          renderPagination();
+        });
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+      }
+
+      const nextLi = document.createElement('li');
+      nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-link';
+      nextBtn.textContent = 'Berikutnya >>';
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          renderPage(currentPage + 1);
+          renderPagination();
+        }
+      });
+      nextLi.appendChild(nextBtn);
+      ul.appendChild(nextLi);
+
+      nav.appendChild(ul);
+      dom.pagination.appendChild(nav);
+      dom.pageInfo.textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    }
+
+    function filterAndRenderMedia() {
+      const keyword = dom.searchInput.value.trim().toLowerCase();
+      const filter = dom.mediaFilter.value;
+
+      filteredFiles = allMediaFiles.filter((file) => {
+        const relPath = getRelativePath(file).toLowerCase();
+        const nameMatch = file.name.toLowerCase().includes(keyword) || relPath.includes(keyword);
+        const kind = getFileKind(file);
+        const typeMatch =
+          filter === 'all' ||
+          (filter === 'image' && kind === 'image') ||
+          (filter === 'video' && kind === 'video') ||
+          (filter === 'audio' && kind === 'audio') ||
+          (filter === 'pdf' && kind === 'pdf') ||
+          (filter === 'text' && kind === 'text') ||
+          (filter === 'other' && kind === 'other');
+        return nameMatch && typeMatch;
+      });
+
+      renderPage(1);
+      renderPagination();
+      updateSummary();
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      dom.toggleTheme.checked = isDark;
+      localStorage.setItem('gallery-theme', isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const stored = localStorage.getItem('gallery-theme');
+      const isDark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(isDark);
+    }
+
+    dom.folderInput.addEventListener('change', async (event) => {
+      clearFileUrls();
+      currentDirectoryHandle = null;
+      lastWatchSignature = '';
+      updateWatchUiAvailability();
+      setPersistentFolderStatus('Membaca folder yang dipilih...');
+      const selectedFiles = Array.from(event.target.files);
+      const scanToken = createScanToken('Memproses folder', selectedFiles.length);
+
+      try {
+        allMediaFiles = await processInputFilesInChunks(selectedFiles, scanToken);
+
+        if (!allMediaFiles.length) {
+          filteredFiles = [];
+          dom.mediaList.innerHTML = '<div class="no-media">Folder tidak berisi file yang valid.</div>';
+          dom.pagination.innerHTML = '';
+          dom.pageInfo.textContent = '';
+          updateSummary();
+          finishScan(scanToken, false);
+          return;
+        }
+
+        filterAndRenderMedia();
+        setPersistentFolderStatus(`Folder aktif. Total file: ${allMediaFiles.length}.`);
+        finishScan(scanToken, false);
+      } catch (error) {
+        if (error && error.code === 'SCAN_CANCELLED') {
+          setPersistentFolderStatus('Pemrosesan folder dibatalkan.');
+          finishScan(scanToken, true);
+          return;
+        }
+
+        setPersistentFolderStatus('Terjadi error saat membaca folder.', true);
+        finishScan(scanToken, true);
+      }
+    });
+
+    dom.searchInput.addEventListener('input', filterAndRenderMedia);
+    dom.searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (dom.searchInput.value) {
+          dom.searchInput.value = '';
+          filterAndRenderMedia();
+        }
+        event.preventDefault();
+      }
+    });
+    dom.clearSearchBtn.addEventListener('click', () => {
+      dom.searchInput.value = '';
+      filterAndRenderMedia();
+      dom.searchInput.focus();
+    });
+    dom.mediaFilter.addEventListener('change', filterAndRenderMedia);
+    dom.pauseScanBtn.addEventListener('click', () => {
+      if (!activeScanToken) {
+        return;
+      }
+
+      activeScanToken.paused = !activeScanToken.paused;
+      dom.pauseScanBtn.textContent = activeScanToken.paused ? 'Resume' : 'Pause';
+      setPersistentFolderStatus(activeScanToken.paused ? 'Pemindaian dijeda.' : 'Pemindaian dilanjutkan.');
+    });
+    dom.cancelScanBtn.addEventListener('click', () => {
+      if (activeScanToken) {
+        activeScanToken.cancelled = true;
+        activeScanToken.paused = false;
+        dom.pauseScanBtn.disabled = true;
+        dom.pauseScanBtn.textContent = 'Pause';
+        dom.cancelScanBtn.disabled = true;
+        setPersistentFolderStatus('Membatalkan pemindaian...');
+      }
+    });
+    dom.pageSizeSelect.addEventListener('change', (event) => {
+      itemsPerPage = event.target.value === 'all' ? -1 : Number(event.target.value);
+      renderPage(1);
+      renderPagination();
+      updateSummary();
+    });
+    dom.gridColsSelect.addEventListener('change', (event) => {
+      applyGridColumns(event.target.value);
+    });
+    dom.slideshowSpeedSelect.addEventListener('change', (event) => {
+      slideshowDelayMs = Number(event.target.value);
+      automationSettings.slideshowDelayMs = slideshowDelayMs;
+      saveAutomationSettings();
+      if (slideshowTimer) {
+        startSlideshow();
+      }
+    });
+    dom.slideshowToggleBtn.addEventListener('click', () => {
+      if (slideshowTimer) {
+        stopSlideshow();
+      } else {
+        startSlideshow();
+      }
+    });
+    dom.slideshowSettingsBtn.addEventListener('click', openSlideshowSettingsModal);
+    dom.closeSlideshowSettingsBtn.addEventListener('click', closeSlideshowSettingsModal);
+    dom.slideshowSettingsModal.addEventListener('click', (event) => {
+      if (event.target === dom.slideshowSettingsModal) {
+        closeSlideshowSettingsModal();
+      }
+    });
+    dom.watchIntervalSelect.addEventListener('change', (event) => {
+      watchIntervalMs = Number(event.target.value);
+      automationSettings.watchIntervalMs = watchIntervalMs;
+      saveAutomationSettings();
+      if (watchEnabled) {
+        startFolderWatch();
+      }
+    });
+    dom.prefAutoWatchChk.addEventListener('change', (event) => {
+      automationSettings.autoWatchEnabled = event.target.checked;
+      saveAutomationSettings();
+      if (!automationSettings.autoWatchEnabled && watchEnabled) {
+        stopFolderWatch();
+      } else if (automationSettings.autoWatchEnabled) {
+        applyAutoWatchIfNeeded();
+      }
+    });
+    dom.prefAutoSlideshowChk.addEventListener('change', (event) => {
+      automationSettings.autoSlideshowEnabled = event.target.checked;
+      saveAutomationSettings();
+      if (!automationSettings.autoSlideshowEnabled && slideshowTimer) {
+        stopSlideshow();
+      } else if (automationSettings.autoSlideshowEnabled && !slideshowTimer && (images.length || videos.length)) {
+        startSlideshow();
+      }
+    });
+    dom.watchToggleBtn.addEventListener('click', () => {
+      if (watchEnabled) {
+        stopFolderWatch();
+        setPersistentFolderStatus('Auto refresh dimatikan.');
+      } else {
+        startFolderWatch();
+      }
+    });
+    dom.gridViewBtn.addEventListener('click', () => applyViewMode('grid'));
+    dom.listViewBtn.addEventListener('click', () => applyViewMode('list'));
+    dom.rememberFolderBtn.addEventListener('click', pickAndRememberFolder);
+    dom.loadSavedFolderBtn.addEventListener('click', () => restoreSavedFolder(true));
+    dom.forgetFolderBtn.addEventListener('click', async () => {
+      try {
+        await removeStoredDirectoryHandle();
+        currentDirectoryHandle = null;
+        lastWatchSignature = '';
+        updateWatchUiAvailability();
+        setPersistentFolderStatus('Folder tersimpan dihapus.');
+      } catch (error) {
+        setPersistentFolderStatus('Gagal menghapus folder tersimpan.', true);
+      }
+    });
+
+    dom.closeBtn.addEventListener('click', closeSlider);
+
+    dom.prevBtn.addEventListener('click', () => {
+      if (dom.sliderImage.style.display === 'block' && images.length) {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        dom.sliderImage.src = images[currentIndex];
+        return;
+      }
+
+      if (videos.length) {
+        currentIndex = (currentIndex - 1 + videos.length) % videos.length;
+        dom.sliderVideo.dataset.videoIndex = String(currentIndex);
+        dom.sliderVideo.dataset.tsFallbackApplied = '0';
+        dom.sliderVideo.src = videos[currentIndex].url;
+        dom.sliderVideo.play();
+      }
+    });
+
+    dom.nextBtn.addEventListener('click', () => {
+      if (dom.sliderImage.style.display === 'block' && images.length) {
+        currentIndex = (currentIndex + 1) % images.length;
+        dom.sliderImage.src = images[currentIndex];
+        return;
+      }
+
+      if (videos.length) {
+        currentIndex = (currentIndex + 1) % videos.length;
+        dom.sliderVideo.dataset.videoIndex = String(currentIndex);
+        dom.sliderVideo.dataset.tsFallbackApplied = '0';
+        dom.sliderVideo.src = videos[currentIndex].url;
+        dom.sliderVideo.play();
+      }
+    });
+
+    dom.playBtn.addEventListener('click', () => {
+      dom.sliderVideo.play();
+      dom.playBtn.style.display = 'none';
+    });
+
+    dom.sliderVideo.addEventListener('error', async () => {
+      const index = Number(dom.sliderVideo.dataset.videoIndex || '-1');
+      const current = Number.isInteger(index) && index >= 0 ? videos[index] : null;
+      if (current) {
+        const converted = await attachTsFallback(dom.sliderVideo, current.file);
+        if (converted) {
+          current.url = dom.sliderVideo.src;
+          dom.sliderVideo.play().catch(() => {});
+          return;
+        }
+      }
+
+      setPersistentFolderStatus('Video tidak bisa diputar di browser ini (codec/container tidak didukung).', true);
+    });
+
+    dom.sliderModal.addEventListener('click', (event) => {
+      if (event.target === dom.sliderModal) {
+        closeSlider();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && dom.slideshowSettingsModal.style.display === 'flex') {
+        closeSlideshowSettingsModal();
+        return;
+      }
+
+      if (dom.sliderModal.style.display !== 'flex') {
+        return;
+      }
+
+      const canSlide = dom.prevBtn.style.display !== 'none' && dom.nextBtn.style.display !== 'none';
+      if (event.key === 'ArrowRight' && canSlide) {
+        dom.nextBtn.click();
+      } else if (event.key === 'ArrowLeft' && canSlide) {
+        dom.prevBtn.click();
+      } else if (event.key === 'Escape') {
+        closeSlider();
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      dom.backToTop.style.display = window.scrollY > 200 ? 'block' : 'none';
+    });
+
+    dom.backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    dom.toggleTheme.addEventListener('change', (event) => {
+      applyTheme(event.target.checked);
+    });
+
+    dom.navbarToggler.addEventListener('click', () => {
+      const expanded = dom.navbarToggler.getAttribute('aria-expanded') === 'true';
+      dom.navbarToggler.setAttribute('aria-expanded', String(!expanded));
+      dom.navbarContent.classList.toggle('show');
+    });
+
+    initTheme();
+    initViewMode();
+    initGridColumns();
+    loadAutomationSettings();
+    updateSummary();
+    updateWatchUiAvailability();
+    if (supportsPersistentFolder()) {
+      setPersistentFolderStatus('Folder persisten siap. Gunakan "Simpan Folder" untuk pertama kali.');
+      restoreSavedFolder(false);
+    } else {
+      dom.rememberFolderBtn.disabled = true;
+      dom.loadSavedFolderBtn.disabled = true;
+      dom.forgetFolderBtn.disabled = true;
+      dom.watchToggleBtn.disabled = true;
+      dom.watchIntervalSelect.disabled = true;
+      setPersistentFolderStatus('Browser ini belum mendukung mode simpan folder persisten.');
+    }
+
+    window.addEventListener('beforeunload', clearFileUrls);
+    window.addEventListener('beforeunload', clearLazyObserver);
+    window.addEventListener('beforeunload', stopFolderWatch);
+    window.addEventListener('beforeunload', stopSlideshow);
+  </script>
+</body>
+</html>
